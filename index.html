@@ -278,10 +278,87 @@
       #drive-minimap { width: 92px !important; height: 92px !important; }
       #touch-steer-wrap { bottom: 0.75rem !important; left: 0.75rem !important; }
       #touch-pedals-wrap { bottom: 0.75rem !important; right: 0.75rem !important; }
-      #drive-timer-panel { top: 0.6rem !important; padding: 0.35rem 0.9rem !important; }
+      #drive-timer-panel { top: 0.6rem !important; left: 37% !important; padding: 0.3rem 0.8rem !important; }
+      #hud-timer { font-size: 1rem !important; }
+      #btn-drive-cam, #btn-drive-rain, #btn-drive-lights, #btn-top10-drive, #btn-drive-info {
+        width: 2.15rem !important; height: 2.15rem !important;
+      }
+      #btn-exit-drive { height: 2.15rem !important; padding-left: 0.75rem !important; padding-right: 0.75rem !important; font-size: 11.5px !important; }
     }
     @media (max-width: 640px) {
-      #showroom-topbar { flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+      #showroom-topbar {
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: 0.22rem;
+        width: max-content;
+        max-width: 97vw;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 2px 3px;
+      }
+      #showroom-topbar::-webkit-scrollbar { display: none; }
+      #showroom-topbar > div:first-child { padding: 3px !important; gap: 1px !important; flex-shrink: 0; }
+      #showroom-topbar .view-btn { padding: 0.25rem 0.42rem !important; font-size: 10.5px !important; white-space: nowrap; }
+      #btn-explode { padding: 0.3rem 0.46rem !important; font-size: 10.5px !important; gap: 0.2rem !important; flex-shrink: 0; }
+      #btn-explode svg { width: 12px !important; height: 12px !important; }
+      #showroom-topbar > button.w-8 { width: 1.72rem !important; height: 1.72rem !important; flex-shrink: 0; }
+      #showroom-topbar > button.w-8 svg { width: 13.5px !important; height: 13.5px !important; }
+      #showroom-left {
+        top: 3.45rem !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: 95vw !important;
+        max-width: 95vw !important;
+        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+      }
+      #showroom-left > div:first-child {
+        white-space: nowrap !important;
+        justify-content: center !important;
+        font-size: 9.5px !important;
+        letter-spacing: 0.08em !important;
+        padding: 0.24rem 0.7rem !important;
+        max-width: 95vw;
+      }
+      #showroom-left h1 {
+        white-space: nowrap !important;
+        line-height: 1.05 !important;
+      }
+      #showroom-left h1 br {
+        display: none !important;
+      }
+      #showroom-left p {
+        max-width: 320px;
+      }
+    }
+
+    /* Автогаз: активное состояние кнопки ГАЗ */
+    #touch-gas.autogas-on {
+      background: rgba(16, 185, 129, 0.9) !important;
+      border-color: rgba(167, 243, 208, 0.9) !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+    }
+
+    /* Окно Инфо: адаптация контента и вёрстки для мобильных */
+    .info-mobile-only { display: none; }
+    body.is-touch .info-desktop-only { display: none; }
+    body.is-touch .info-mobile-only { display: block; }
+    @media (max-width: 820px) {
+      .info-desktop-only { display: none; }
+      .info-mobile-only { display: block; }
+    }
+    @media (max-height: 520px) {
+      #drive-info-modal { padding: 0.5rem !important; }
+      #drive-info-card { max-width: 35rem !important; padding: 0.85rem 1rem !important; border-radius: 1.25rem !important; }
+      #drive-info-header { margin-bottom: 0.5rem !important; }
+      #drive-info-title { font-size: 0.98rem !important; }
+      #drive-info-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 0.65rem; align-items: stretch; }
+      #drive-info-goal { margin-top: 0 !important; padding: 0.6rem 0.75rem !important; }
+      .info-blog-link { margin-top: 0.55rem !important; padding: 0.5rem 0.75rem !important; }
     }
   </style>
 </head>
@@ -349,7 +426,7 @@
       <span>13B-REW Twin-Turbo · Custom FD3S</span>
     </div>
     <h1 class="text-primary text-2xl sm:text-5xl font-black tracking-tight leading-[0.95] drop-shadow-sm">
-      MAZDA RX-7<br /><span class="text-blue-600">FD3S</span>
+      MAZDA RX-7 <br /><span class="text-blue-600">FD3S</span>
     </h1>
     <p class="text-muted text-xs sm:text-sm mt-2 font-medium leading-snug">
       Карбоновая аэродинамика, роторное сердце и трековый характер в каждом изгибе кузова.
@@ -536,45 +613,84 @@
     </div>
 
     <!-- Модалка управления и инструкции (по клику на i) -->
-    <div id="drive-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
-      <div class="relative w-full max-w-md rounded-3xl drive-frosted text-white p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
+    <div id="drive-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+      <div id="drive-info-card" class="relative my-auto w-full max-w-md max-h-[calc(100dvh-16px)] overflow-y-auto overscroll-contain rounded-3xl drive-frosted text-white p-4 sm:p-6">
+        <div id="drive-info-header" class="flex items-center justify-between gap-2 mb-3.5">
           <div>
             <div class="text-[10px] uppercase tracking-[0.2em] text-cyan-400 font-bold">Ночной Токио · Справка</div>
-            <h3 class="text-lg font-extrabold tracking-tight mt-0.5">Управление и цель</h3>
+            <h3 id="drive-info-title" class="text-base sm:text-lg font-extrabold tracking-tight mt-0.5">Управление и цель (01:00)</h3>
           </div>
-          <button id="btn-close-drive-info" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer" aria-label="Закрыть">
+          <button id="btn-close-drive-info" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition cursor-pointer" aria-label="Закрыть">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        <div class="space-y-2.5 text-xs sm:text-sm text-slate-200">
-          <div class="flex items-center justify-between py-1.5 border-b border-white/10">
-            <span class="text-slate-400">Газ / Тормоз / Руль</span>
-            <span class="font-bold"><kbd class="px-1.5 py-0.5 rounded bg-white/15 text-xs">W A S D</kbd> или <kbd class="px-1.5 py-0.5 rounded bg-white/15 text-xs">↑ ↓ ← →</kbd></span>
+        <div id="drive-info-grid">
+          <!-- Десктопное управление (клавиатура) -->
+          <div class="info-desktop-only space-y-2 text-xs sm:text-sm text-slate-200">
+            <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+              <span class="text-slate-400">Газ / Тормоз / Руль</span>
+              <span class="font-bold"><kbd class="px-1.5 py-0.5 rounded bg-white/15 text-xs">W A S D</kbd> или <kbd class="px-1.5 py-0.5 rounded bg-white/15 text-xs">↑ ↓ ← →</kbd></span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+              <span class="text-slate-400">Ручник / Вход в дрифт</span>
+              <kbd class="px-2 py-0.5 rounded bg-white/15 font-bold text-xs">Пробел</kbd>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+              <span class="text-slate-400">Смена камеры</span>
+              <kbd class="px-2 py-0.5 rounded bg-white/15 font-bold text-xs">C</kbd>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+              <span class="text-slate-400">Поднять / убрать фары</span>
+              <kbd class="px-2 py-0.5 rounded bg-white/15 font-bold text-xs">L</kbd>
+            </div>
           </div>
-          <div class="flex items-center justify-between py-1.5 border-b border-white/10">
-            <span class="text-slate-400">Ручник / Вход в дрифт</span>
-            <kbd class="px-2 py-0.5 rounded bg-white/15 font-bold text-xs">Пробел</kbd>
+
+          <!-- Мобильное управление (тач + автогаз) -->
+          <div class="info-mobile-only space-y-1.5 text-[11.5px] text-slate-200">
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
+              <span class="text-slate-400">Автогаз</span>
+              <span class="font-bold text-emerald-300">Нажми «ГАЗ» 1 раз</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
+              <span class="text-slate-400">Вход в дрифт</span>
+              <span class="font-bold text-amber-300">Удерживай «РУЧНИК»</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
+              <span class="text-slate-400">Поворот</span>
+              <span class="font-bold">Слайдер «РУЛЬ» слева</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
+              <span class="text-slate-400">Камера / Дождь / Фары</span>
+              <span class="font-bold">Иконки сверху</span>
+            </div>
           </div>
-          <div class="flex items-center justify-between py-1.5 border-b border-white/10">
-            <span class="text-slate-400">Смена камеры</span>
-            <kbd class="px-2 py-0.5 rounded bg-white/15 font-bold text-xs">C</kbd>
-          </div>
-          <div class="flex items-center justify-between py-1.5 border-b border-white/10">
-            <span class="text-slate-400">Поднять / убрать фары</span>
-            <kbd class="px-2 py-0.5 rounded bg-white/15 font-bold text-xs">L</kbd>
+
+          <!-- Цель заезда -->
+          <div id="drive-info-goal" class="mt-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/20 p-3 text-[11.5px] sm:text-xs leading-snug text-slate-200 space-y-1">
+            <div class="font-bold text-cyan-300 uppercase tracking-wider text-[10px]">Цель на 60 секунд:</div>
+            <p>• Езжай по жёлтому лучу <b>радара</b> к неоновым воротам.</p>
+            <p>• Проходи ворота <b>боком в дрифте</b>: <b>+500 очков</b> и <b>+0.5×</b> к комбо (до ×5).</p>
+            <p class="info-desktop-only">• Фонари сбиваются с искрами без потери комбо. Включи дождь для скользкого асфальта!</p>
+            <p class="info-mobile-only">• Сбивай фонари без потери комбо и попади в <b>Топ-10</b>!</p>
           </div>
         </div>
 
-        <div class="mt-4 rounded-2xl bg-cyan-500/10 border border-cyan-400/20 p-3.5 text-xs leading-relaxed text-slate-200 space-y-1.5">
-          <div class="font-bold text-cyan-300 uppercase tracking-wider text-[10px]">Что делать в городе:</div>
-          <p>• Ориентируйся по <b>радару</b> в правом нижнем углу — жёлтая линия ведёт к ближайшим неоновым воротам.</p>
-          <p>• Проходи ворота <b>боком в дрифте</b> — получишь взрывной бонус <b>+500 очков</b> и <b>+0.5×</b> к множителю (до ×5).</p>
-          <p>• Уличные фонари можно сбивать — они падают с искрами без потери дрифт-комбо. Включи дождь для более скользкого дрифта!</p>
-        </div>
+        <!-- Ссылка на пост-кейс в блоге -->
+        <a href="https://blog.uspeshnyy.ru/blog/keys-3d-showroom-mazda-rx7/" target="_blank" rel="noopener"
+           class="info-blog-link mt-3.5 flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-blue-600/25 to-cyan-500/20 hover:from-blue-600/40 hover:to-cyan-500/35 border border-cyan-400/35 px-3.5 py-2.5 transition group">
+          <div class="min-w-0">
+            <div class="text-[9.5px] uppercase tracking-wider text-cyan-300 font-bold">Пост-кейс в блоге</div>
+            <div class="text-xs sm:text-sm font-bold text-white truncate">Как создан этот 3D-шоурум на Three.js</div>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-cyan-400/20 border border-cyan-300/30 flex items-center justify-center text-cyan-200 shrink-0 group-hover:translate-x-0.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </span>
+        </a>
       </div>
     </div>
 
@@ -632,10 +748,15 @@
         </div>
       </div>
     </div>
-    <div id="touch-pedals-wrap" class="touch-drive-ctrl fixed bottom-6 right-4 z-30 gap-2">
-      <button id="touch-handbrake" class="touch-pad-btn w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-amber-500/85 text-slate-950 border border-white/25 backdrop-blur-md text-[11px] font-black active:bg-amber-400">РУЧН</button>
-      <button id="touch-brake" class="touch-pad-btn w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-rose-600/80 text-white border border-white/20 backdrop-blur-md text-xs font-bold active:bg-rose-500">ТОРМ</button>
-      <button id="touch-gas" class="touch-pad-btn w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-blue-600/85 text-white border border-white/20 backdrop-blur-md text-xs font-bold active:bg-blue-500">ГАЗ</button>
+    <div id="touch-pedals-wrap" class="touch-drive-ctrl fixed bottom-6 right-4 z-30 gap-2.5">
+      <button id="touch-handbrake" class="touch-pad-btn px-3.5 h-13 sm:h-14 min-w-[4.25rem] rounded-2xl bg-amber-500/85 text-slate-950 border border-white/25 backdrop-blur-md text-[11px] font-black tracking-wide active:bg-amber-400 flex flex-col items-center justify-center leading-tight">
+        <span>РУЧНИК</span>
+        <span class="text-[8.5px] font-bold opacity-75">ДРИФТ</span>
+      </button>
+      <button id="touch-gas" class="touch-pad-btn px-3.5 h-13 sm:h-14 min-w-[4.25rem] rounded-2xl bg-blue-600/85 text-white border border-white/25 backdrop-blur-md text-xs font-black tracking-wide active:bg-blue-500 transition flex flex-col items-center justify-center leading-tight">
+        <span>ГАЗ</span>
+        <span id="touch-gas-sub" class="text-[8.5px] font-bold opacity-85">АВТО</span>
+      </button>
     </div>
   </div>
 
@@ -4314,7 +4435,7 @@
       }
 
       function handleKey(code, pressed) {
-        if (code === 'KeyW' || code === 'ArrowUp') keys.up = pressed;
+        if (code === 'KeyW' || code === 'ArrowUp') keys.up = pressed || autoGasActive;
         if (code === 'KeyS' || code === 'ArrowDown') keys.down = pressed;
         if (code === 'KeyA' || code === 'ArrowLeft') keys.left = pressed;
         if (code === 'KeyD' || code === 'ArrowRight') keys.right = pressed;
@@ -4345,8 +4466,31 @@
         el.addEventListener('mouseup', off);
         el.addEventListener('mouseleave', off);
       }
-      bindTouchBtn('touch-gas', 'up');
-      bindTouchBtn('touch-brake', 'down');
+      let autoGasActive = false;
+      const touchGasBtn = document.getElementById('touch-gas');
+      const touchGasSub = document.getElementById('touch-gas-sub');
+      function setAutoGas(active) {
+        autoGasActive = !!active;
+        keys.up = autoGasActive;
+        if (touchGasBtn) touchGasBtn.classList.toggle('autogas-on', autoGasActive);
+        if (touchGasSub) touchGasSub.textContent = autoGasActive ? 'АВТО ON' : 'АВТО';
+      }
+      if (touchGasBtn) {
+        let lastTouchGasTs = 0;
+        const toggleAutoGas = e => {
+          e.preventDefault();
+          soundEngine.ensure();
+          setAutoGas(!autoGasActive);
+        };
+        touchGasBtn.addEventListener('touchstart', e => {
+          lastTouchGasTs = performance.now();
+          toggleAutoGas(e);
+        }, { passive: false });
+        touchGasBtn.addEventListener('mousedown', e => {
+          if (performance.now() - lastTouchGasTs < 500) return;
+          toggleAutoGas(e);
+        });
+      }
       bindTouchBtn('touch-handbrake', 'brake');
 
       const steerPadEl = document.getElementById('touch-steer-pad');
@@ -4532,6 +4676,7 @@
         isPortraitBlocked = portraitMobile;
         if (rotateOverlayEl) rotateOverlayEl.classList.toggle('hidden', !portraitMobile);
         if (portraitMobile) {
+          setAutoGas(false);
           keys.up = keys.down = keys.left = keys.right = keys.brake = false;
           resetSteerPad();
           soundEngine.update(false, 0, 0);
@@ -4547,6 +4692,7 @@
       async function finishDriveRun() {
         if (isRunFinished) return;
         isRunFinished = true;
+        setAutoGas(false);
         keys.up = keys.down = keys.left = keys.right = keys.brake = false;
         resetSteerPad();
         soundEngine.update(false, 0, 0);
@@ -4603,6 +4749,7 @@
         if (isDriveMode) return;
         isDriveMode = true;
         isRunFinished = false;
+        setAutoGas(false);
         runTimeLeft = RUN_DURATION_SEC;
         lastSubmittedScore = 0;
         updateTimerDisplay();
@@ -4698,6 +4845,8 @@
 
         clearTimeout(controlsHintTimer);
         resetSteerPad();
+        setAutoGas(false);
+        if (driveInfoModal) driveInfoModal.classList.add('hidden');
         keys.up = keys.down = keys.left = keys.right = keys.brake = false;
         clearSkidMarks();
         cityGroup.visible = false;
