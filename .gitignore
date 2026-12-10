@@ -1,0 +1,5 @@
+index1.html
+*.backup*.html
+*.db
+__pycache__/
+.DS_Store
