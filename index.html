@@ -655,16 +655,16 @@
               <span class="font-bold text-emerald-300">Нажми «ГАЗ» 1 раз</span>
             </div>
             <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
+              <span class="text-slate-400">Тормоз / Задний ход</span>
+              <span class="font-bold text-rose-300">Удерживай «ТОРМОЗ / R»</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
               <span class="text-slate-400">Вход в дрифт</span>
               <span class="font-bold text-amber-300">Удерживай «РУЧНИК»</span>
             </div>
             <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
               <span class="text-slate-400">Поворот</span>
               <span class="font-bold">Слайдер «РУЛЬ» слева</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 py-1 border-b border-white/10">
-              <span class="text-slate-400">Камера / Дождь / Фары</span>
-              <span class="font-bold">Иконки сверху</span>
             </div>
           </div>
 
@@ -748,14 +748,18 @@
         </div>
       </div>
     </div>
-    <div id="touch-pedals-wrap" class="touch-drive-ctrl fixed bottom-6 right-4 z-30 gap-2.5">
-      <button id="touch-handbrake" class="touch-pad-btn px-3.5 h-13 sm:h-14 min-w-[4.25rem] rounded-2xl bg-amber-500/85 text-slate-950 border border-white/25 backdrop-blur-md text-[11px] font-black tracking-wide active:bg-amber-400 flex flex-col items-center justify-center leading-tight">
+    <div id="touch-pedals-wrap" class="touch-drive-ctrl fixed bottom-6 right-4 z-30 gap-2">
+      <button id="touch-handbrake" class="touch-pad-btn px-2.5 h-13 sm:h-14 min-w-[3.75rem] rounded-2xl bg-amber-500/85 text-slate-950 border border-white/25 backdrop-blur-md text-[10.5px] font-black tracking-wide active:bg-amber-400 flex flex-col items-center justify-center leading-tight">
         <span>РУЧНИК</span>
-        <span class="text-[8.5px] font-bold opacity-75">ДРИФТ</span>
+        <span class="text-[8px] font-bold opacity-75">ДРИФТ</span>
       </button>
-      <button id="touch-gas" class="touch-pad-btn px-3.5 h-13 sm:h-14 min-w-[4.25rem] rounded-2xl bg-blue-600/85 text-white border border-white/25 backdrop-blur-md text-xs font-black tracking-wide active:bg-blue-500 transition flex flex-col items-center justify-center leading-tight">
+      <button id="touch-brake" class="touch-pad-btn px-2.5 h-13 sm:h-14 min-w-[3.85rem] rounded-2xl bg-rose-600/85 text-white border border-white/25 backdrop-blur-md text-[10.5px] font-black tracking-wide active:bg-rose-500 flex flex-col items-center justify-center leading-tight">
+        <span>ТОРМОЗ</span>
+        <span class="text-[8px] font-bold opacity-85">R</span>
+      </button>
+      <button id="touch-gas" class="touch-pad-btn px-2.5 h-13 sm:h-14 min-w-[3.75rem] rounded-2xl bg-blue-600/85 text-white border border-white/25 backdrop-blur-md text-[11px] font-black tracking-wide active:bg-blue-500 transition flex flex-col items-center justify-center leading-tight">
         <span>ГАЗ</span>
-        <span id="touch-gas-sub" class="text-[8.5px] font-bold opacity-85">АВТО</span>
+        <span id="touch-gas-sub" class="text-[8px] font-bold opacity-85">АВТО</span>
       </button>
     </div>
   </div>
@@ -4491,6 +4495,7 @@
           toggleAutoGas(e);
         });
       }
+      bindTouchBtn('touch-brake', 'down');
       bindTouchBtn('touch-handbrake', 'brake');
 
       const steerPadEl = document.getElementById('touch-steer-pad');
@@ -4963,7 +4968,8 @@
         let targetPitch = 0;
         const isBraking = keys.brake || (keys.down && vFwd > 0.8);
 
-        if (keys.up) {
+        const effectiveGas = keys.up && !keys.down;
+        if (effectiveGas) {
           if (vFwd < -0.8) {
             vFwd = Math.min(0, vFwd + 30.0 * dt);
             targetPitch = -0.025;
@@ -4991,7 +4997,7 @@
           vFwd *= Math.pow(coastDrag, dt * 60);
           if (Math.abs(vFwd) < 0.08 && Math.abs(vLat) < 0.15) vFwd = 0;
         }
-        prevGasPressed = keys.up;
+        prevGasPressed = effectiveGas;
 
         if (keys.brake) {
           const hbDecel = keys.up ? 4.8 : 13.5;
